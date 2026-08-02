@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Drawing App</title>
+  <style>
+    *{
+      margin: 0px;
+      padding: 0px;
+      box-sizing: border-box;
+    }
+    body{
+      font-family: monospace;
+      background-color: black;
+      color: #fff;
+      height: 100%;
+    }
+    
+    nav{
+      padding: 0.5rem 1rem;
+      background-color: rgba(255,255,255,0.3);
+      box-shadow: 0px 2px 5px #fff ;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    nav h1{
+      font-size: 1.4rem;
+    }
+    
+    .main{
+      height: 80vh;
+      display: grid;
+      place-content: center;
+    }
+    .toolbar{
+      width: 100%;
+      position: absolute;
+      bottom: 0px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0.5rem;
+    }
+    .toolbar>div{
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0px 0.7rem;
+    }
+    input, button, select{
+      font: inherit;
+      margin-bottom: 0.4rem;
+      border: 2px solid white;
+      background-color: black;
+      color: white;
+      width: 50px;
+      height: 50px;
+      border-radius: 25px;
+      padding: 5px;
+    }
+    canvas{
+      background-color: white;
+    }
+  </style>
+  
+  <!-- HTML -->
+</head>
+
+<body>
+  
+  <nav>
+    <h1 class="logo">Drawing App</h1>
+    <p>Note: Draw slowly</p>
+  </nav>
+  <div class="main">
+    <canvas id="canvas">
+      
+    </canvas>
+  </div>
+  <div class="toolbar">
+    <div>
+      <input type="color" name="color" id="color" value=""/>
+      <label for="color">color</label>
+    </div>
+    <div>
+      <select name="brushSize" id="brushSize">
+        <option value="5">Small</option>
+        <option value="10" selected>Medium</option>
+        <option value="17">Large</option>
+      </select>
+      <label for="brushSize">Size</label>
+    </div>
+    <div>
+      <button id="reset">Clr</button>
+      <label for="Reset">Reset</label>
+    </div>
+  </div>
+  
+</body>
+<script type="text/javascript" charset="utf-8">
+  // Variables
+  let brushSize = 5;
+  let x=10, y=10;
+  let drawing = false;
+  
+  //Tools
+  document.getElementById("color").addEventListener("change", (e)=>{
+    ctx.fillStyle = e.target.value;
+    
+    console.log(ctx.fillStyle);
+  })
+  
+  document.getElementById("brushSize").addEventListener("change", (e)=>{
+    brushSize = e.target.value;
+    console.log(brushSize);
+  })
+  
+  document.getElementById("reset").addEventListener("click", ()=>{
+    ctx.clearRect(0,0,canvas.width, canvas.height);
+  })
+  //Canvas Configs
+  const canvas = document.getElementById("canvas");
+  
+  canvas.width = (window.innerWidth /10)*8;
+  canvas.height =(window.innerHeight/10)*7;
+  let ctx = canvas.getContext("2d");
+  
+  function draw(){
+    if(drawing){
+      ctx.beginPath();
+      ctx.arc(x,y,brushSize, 0, Math.PI *2);
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  
+  draw();
+  
+  // Drawing on mobile phones
+  document.body.addEventListener("touchstart",(e)=>{
+    let rect = canvas.getBoundingClientRect();
+    x = e.touches[0].clientX - rect.left;
+    y = e.touches[0].clientY - rect.top;
+    
+    drawing = true;
+  })
+  
+  document.body.addEventListener("touchmove",(e)=>{
+    e.preventDefault();
+    let rect = canvas.getBoundingClientRect();
+    x = e.touches[0].clientX - rect.left;
+    y = e.touches[0].clientY - rect.top;
+    
+    drawing = true;
+  } )
+
+  document.body.addEventListener("touchend",()=>{
+    drawing = false;
+  } )
+  
+  
+  // Drawing on Computer
+  document.body.addEventListener("mousedown",(e)=>{
+    x = e.offsetX;
+    y = e.offsetY;
+    
+    drawing = true;
+  })
+  
+  document.body.addEventListener("mousemove",(e)=>{
+    x = e.offsetX;
+    y = e.offsetY;
+    
+    drawing = true;
+  })
+  
+  document.body.addEventListener("mouseup", ()=>{
+    drawing = false;
+  })
+</script>
+</html>
